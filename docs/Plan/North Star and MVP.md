@@ -88,7 +88,7 @@ These are deliberately left out so the MVP stays reachable. They can come after.
 - Audio beyond a few test sounds
 - Cinematic dialogue cameras, voice, lip sync
 - Multiplayer
-- A Vulkan backend
+- A second graphics backend (D3D12 or Vulkan), and with it hardware ray tracing
 - Physics simulation beyond what movement and traversal need
 
 ## How long this takes

@@ -1,0 +1,99 @@
+{
+    // Plotweaver build and run tasks.
+    //   Ctrl+Shift+B         runs the default task (Engine: run)
+    //   Ctrl+Shift+P, "Tasks: Run Task"   picks any task below
+    // Every task calls a .bat in the project root, so the terminal and VS Code
+    // always build the same way. Compiler errors go to the Problems panel
+    // (Ctrl+Shift+M), where clicking one jumps to the file, line and column.
+    // The "Lab:" tasks act on the lab whose file is open in the editor.
+    "version": "2.0.0",
+    "options": {
+        "cwd": "${workspaceFolder}"
+    },
+    "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+    },
+    "tasks": [
+        {
+            "label": "Engine: run",
+            "type": "shell",
+            "command": ".\\run.bat",
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": {
+                "owner": "odin",
+                "fileLocation": "absolute",
+                "pattern": {
+                    "regexp": "^(.+)\\((\\d+):(\\d+)\\)\\s+(?:Syntax\\s+)?(Error|Warning):\\s+(.*)$",
+                    "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5
+                }
+            }
+        },
+        {
+            "label": "Engine: build",
+            "type": "shell",
+            "command": ".\\build.bat",
+            "problemMatcher": {
+                "owner": "odin",
+                "fileLocation": "absolute",
+                "pattern": {
+                    "regexp": "^(.+)\\((\\d+):(\\d+)\\)\\s+(?:Syntax\\s+)?(Error|Warning):\\s+(.*)$",
+                    "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5
+                }
+            }
+        },
+        {
+            "label": "Engine: release build",
+            "type": "shell",
+            "command": ".\\build.bat release",
+            "problemMatcher": {
+                "owner": "odin",
+                "fileLocation": "absolute",
+                "pattern": {
+                    "regexp": "^(.+)\\((\\d+):(\\d+)\\)\\s+(?:Syntax\\s+)?(Error|Warning):\\s+(.*)$",
+                    "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5
+                }
+            }
+        },
+        {
+            "label": "Engine: debug in RAD Debugger",
+            "type": "shell",
+            "command": ".\\debug.bat",
+            "problemMatcher": {
+                "owner": "odin",
+                "fileLocation": "absolute",
+                "pattern": {
+                    "regexp": "^(.+)\\((\\d+):(\\d+)\\)\\s+(?:Syntax\\s+)?(Error|Warning):\\s+(.*)$",
+                    "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5
+                }
+            }
+        },
+        {
+            "label": "Lab: run the open lab",
+            "type": "shell",
+            "command": ".\\lab.bat ${fileDirnameBasename}",
+            "problemMatcher": {
+                "owner": "odin",
+                "fileLocation": "absolute",
+                "pattern": {
+                    "regexp": "^(.+)\\((\\d+):(\\d+)\\)\\s+(?:Syntax\\s+)?(Error|Warning):\\s+(.*)$",
+                    "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5
+                }
+            }
+        },
+        {
+            "label": "Lab: debug the open lab in RAD Debugger",
+            "type": "shell",
+            "command": ".\\labdebug.bat ${fileDirnameBasename}",
+            "problemMatcher": {
+                "owner": "odin",
+                "fileLocation": "absolute",
+                "pattern": {
+                    "regexp": "^(.+)\\((\\d+):(\\d+)\\)\\s+(?:Syntax\\s+)?(Error|Warning):\\s+(.*)$",
+                    "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5
+                }
+            }
+        }
+    ]
+}

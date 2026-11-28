@@ -6,5 +6,10 @@
 *.pdb
 *.rdi
 
+# Asset packs: too big for git. docs/Reference/Assets.md lists where to download each one
+/assets/models/
+/assets/textures/
+/assets/_downloads/
+
 # Obsidian per-machine window state
 /docs/.obsidian/workspace.json

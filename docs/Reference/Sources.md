@@ -48,8 +48,15 @@ Back to [[Home]]. Lessons point at specific chapters of these. You don't need to
 | Dmitry Sokolov, *tinyrenderer* (GitHub wiki) | Stage 1. The same journey in a different order |
 | 3Blue1Brown, *Essence of Linear Algebra* (YouTube) | The geometric meaning of what you already use numerically in ML |
 | Scratchapixel (scratchapixel.com) | Careful derivations of projection, rasterisation, shading |
-| Joey de Vries, *Learn OpenGL* (learnopengl.com) | Stages 2 and 7. Written for C++, so you translate, which is good practice |
-| Fabian Giesen, *A Trip Through the Graphics Pipeline 2011* | What the driver and GPU do with a draw call. Stage 2 |
+| Microsoft Learn, *Direct3D 11 Graphics* (the programming guide and the API reference) | Stage 2 onward. The authority on every D3D11 call. Read the Remarks section of each function's page, which is where the rules are |
+| `F:\odin\vendor\directx\` | The Odin bindings for D3D11, DXGI and the shader compiler. When the C docs and Odin disagree about a type, this is what compiles |
+| RenderDoc (renderdoc.org) and its documentation | A frame debugger. Capture one frame and inspect every call, buffer, texture and pixel. Stage 2 onward |
+| Joey de Vries, *Learn OpenGL* (learnopengl.com) | Techniques for Stages 2 and 7. Written for OpenGL and C++, so you translate both the API and the language, which is good practice |
+| Fabian Giesen, *A Trip Through the Graphics Pipeline 2011* | What the driver and GPU do with a draw call. It's written from D3D11's point of view. Stage 2 |
+| Majercik et al., "Dynamic Diffuse Global Illumination with Ray-Traced Irradiance Fields" (JCGT, 2019) | The DDGI paper. Stage 7, DL-16 |
+| Peter-Pike Sloan, "Stupid Spherical Harmonics (SH) Tricks" (2008) | How probes store light from every direction in a few numbers. Stage 7 |
+| Crassin et al., "Interactive Indirect Illumination Using Voxel Cone Tracing" (2011) | Option C of DL-16 |
+| Pharr, Jakob, Humphreys, *Physically Based Rendering* (free at pbr-book.org) | Ray tracing and BVHs done properly. Stage 7, for the bake and the compute ray tracer |
 | Akenine-Möller, Haines, Hoffman, *Real-Time Rendering* (4th ed.) | The reference book for everything in Stage 7 |
 | *Physically Based Rendering in Filament* (Google's Filament documentation) | A complete, practical PBR design with derivations. Stage 7 |
 | Olsson, Billeter, Assarsson, "Clustered Deferred and Forward Shading" (2012) | The paper behind DL-08 |

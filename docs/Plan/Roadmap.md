@@ -10,7 +10,7 @@ Back to [[Home]]. The MVP items (E1–E8, G1–G8) are defined in [[North Star a
 
 Three ideas shape the order.
 
-- **Learn it small, then build it real.** Stages 0 and 1 use throwaway programs with no engine around them. A pointer bug is much easier to understand in 30 lines than inside a renderer.
+- **Learn it small, then build it real, every time.** Each lesson's lab teaches the idea in a small program, because a pointer bug is much easier to understand in 30 lines than inside a renderer. Then the same lesson's *engine work* puts the idea into Plotweaver. The engine is built from an empty `src/` starting in Lesson 0.1 (since 2026-11-28), so by Stage 2 every line of it is yours.
 - **Ugly game early.** Stage 3 builds a playable fight out of cubes before any real assets, editor or animation exist. You can't judge an engine architecture until a game has leaned on it, so the game leans on it as early as possible.
 - **Every stage ends with something that runs** and a gate you have to pass.
 
@@ -36,16 +36,16 @@ Stages 5, 6 and 7 all depend on Stage 4 and not on each other. You can take them
 
 ### Stage 0 — The Machine
 
-*Small programs in `labs/`. No engine.*
+*Small programs in `labs/` for each idea, and the engine built from an empty `src/` alongside them. No graphics yet.*
 
 - **You learn:** what a compiled program is, how to use a debugger, bits and bytes, integers and floats, pointers, arrays, slices and strings, struct layout, the stack, the heap, lifetimes, allocators, handles, how the CPU cache shapes performance, how to measure, and how to structure a small program (enums, unions, state machines, errors, packages, tests).
-- **You build:** your own dynamic array, arena allocator, pool with generational handles, and a hex dump tool. The capstone is the Plotweaver skill-test kernel (d20, modifiers, advantage, the plot die) with tests and a Monte Carlo check against the exact probabilities.
-- **MVP:** the first real game code. The rules kernel goes straight into `src/game`.
+- **You build:** in labs, your own dynamic array, arena allocator, pool with generational handles, and a hex dump tool. In the engine: build scripts, an SDL3 window and frame loop, the input system, frame timing and a frame limiter, explicit state with safe start-up and shut-down, command-line options, asset paths and file loading, a frame-time readout, then (Modules B and C) allocators, handles, a logger, timed scopes, the app state machine, and tests. The capstone is the Plotweaver skill-test kernel (d20, modifiers, advantage, the plot die) with tests and a Monte Carlo check against the exact probabilities.
+- **MVP:** the engine's platform layer, and the first real game code. The rules kernel goes straight into `src/game`.
 - **Gate:** you can draw a program's memory on paper at any line, and your allocator and handle code passes its tests.
 
 ### Stage 1 — Pixels from first principles
 
-*A software renderer: the CPU fills a pixel buffer, SDL shows it.*
+*A software renderer: the CPU fills a pixel buffer, and your engine's window shows it. The engine gets its math library.*
 
 - **You learn:** the whole graphics pipeline by writing it. Colour and framebuffers, lines, vectors, dot and cross products, triangle filling with edge functions, matrices as transforms, coordinate spaces, perspective projection, the depth buffer, clipping, texture mapping, basic lighting.
 - **You build:** a lit, textured, spinning cube with no GPU involved.
@@ -54,12 +54,13 @@ Stages 5, 6 and 7 all depend on Stage 4 and not on each other. You can take them
 
 ### Stage 2 — The GPU and the engine skeleton
 
-*Back in `src/`. You already have a window, input, timing, logging and a triangle here.*
+*Direct3D 11 plugs into the window and loop you built in Stage 0.*
 
-- **You learn:** what the GPU does with what you learned in Stage 1. Buffers, vertex layouts, shaders, uniforms, textures, the depth buffer, uniform blocks, framebuffers, GL debug output. Engine and game layering. A tactical camera. Debug drawing.
-- **You build:** a world of lit, textured cubes with a CRPG camera, debug lines and text, and a frame-time readout. You also re-earn the existing platform code by rebuilding parts of it from a blank file.
+- **You learn:** what the GPU does with what you learned in Stage 1, through D3D11. The device, the context and the swap chain, COM objects and HRESULTs, HLSL, buffers and input layouts, constant buffers, textures and views, state objects, render targets, the debug layer and RenderDoc. Engine and game layering. A tactical camera. Debug drawing.
+- **You build:** a world of lit, textured cubes with a CRPG camera, debug lines and text, and the frame-time readout moved from the title bar into the view.
 - **MVP:** the base of E7 and E8.
-- **Gate:** no game names in `src/engine`. You can explain every GL call in your renderer.
+- **Decisions due:** [[Decisions#DL-03 Shader compilation and reload|DL-03]].
+- **Gate:** no game names in `src/engine`. The debug layer reports nothing while the game runs and no live objects at exit. You can explain every D3D11 call in your renderer.
 
 ### Stage 3 — Graybox CRPG
 
@@ -97,11 +98,11 @@ Stages 5, 6 and 7 all depend on Stage 4 and not on each other. You can take them
 
 ### Stage 7 — Light and air
 
-- **You learn:** radiometry in plain words, physically based shading, normal mapping, HDR and tone mapping, shadow mapping and cascades, handling many lights, fog and volumetrics, sky models, post-processing, particles.
-- **You build:** the lighting and atmosphere renderer.
+- **You learn:** radiometry in plain words, physically based shading, normal mapping, HDR and tone mapping, shadow mapping and cascades, compute shaders, handling many lights, sky models, indirect light with probes and spherical harmonics, ray tracing in software with a BVH, reflections, fog and volumetrics, post-processing, particles.
+- **You build:** the lighting and atmosphere renderer, including bounce light.
 - **MVP:** E7.
-- **Decisions due:** [[Decisions#DL-08 Lighting architecture|DL-08]].
-- **Gate:** the Stage 6 map at dusk with torches, fog and shadows, inside the frame budget.
+- **Decisions due:** [[Decisions#DL-08 Lighting architecture|DL-08]], [[Decisions#DL-16 Indirect light|DL-16]].
+- **Gate:** the Stage 6 map at dusk with torches, fog, shadows and bounce light, inside the frame budget.
 
 ### Stage 8 — The Plotweaver systems
 

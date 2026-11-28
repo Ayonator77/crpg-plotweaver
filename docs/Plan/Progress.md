@@ -8,28 +8,13 @@ Back to [[Home]]. Update this page yourself when you finish a lesson or pass a g
 
 ## Where you are
 
-**Stage 0, Module A, Lesson 0.1.** Start at [[0.1 From notebook to executable]].
+**Stage 0, Module A, Lesson 0.2.** You're working through [[0.2 The debugger]]. Lesson 0.1's new *Engine work* section came after you'd done 0.1, so do it before 0.2's own engine work: it creates the new `src/`.
 
-## What exists from before the rework (2026-11-16)
+## The old engine (retired 2026-11-28)
 
-The repo has about 790 lines of Odin that you typed under the old plan:
+Under the old plan, `src/` held about 790 lines of Odin: an SDL3 window with an OpenGL 4.3 context, input, frame timing, a shader-loaded triangle, a GL debug callback, a logger and tracking allocator, a `game` package and a transform. Much of it was typed from snippets, and its renderer was OpenGL, which Plotweaver no longer uses.
 
-| Piece | File | State |
-|---|---|---|
-| Window, GL 4.3 context, event polling | `src/engine/platform/platform.odin` | Works |
-| Input: key and mouse state and edges | `src/engine/platform/input.odin` | Works |
-| Frame timing, vsync | `src/engine/platform/time.odin` | Works |
-| Shader loading, a triangle | `src/engine/renderer/` | Works |
-| GL debug callback, logger, tracking allocator | `src/engine/renderer/debug.odin`, `src/main.odin` | Works |
-| A `game` package that owns colours and quit | `src/game/game.odin` | Works |
-| A transform with position and scale | `src/engine/spatial/transform.odin` | Works, no rotation |
-
-> [!warning] The engine doesn't compile right now
-> The last old lesson was half applied. `renderer.draw_triangle` now takes an `mvp` matrix, and `src/main.odin` line 97 still calls it without one. You have two clean options, and either is fine:
-> - `git stash` the uncommitted changes, so `main` is back to the last commit that builds.
-> - Leave it. You won't touch `src/` until Stage 2, and fixing it then is a good first exercise.
-
-That code stays. Much of it was typed from snippets, though, so it doesn't yet count as yours. Stage 2 opens with rebuild drills: you rewrite pieces of it from a blank file, with the debugger and the docs and nothing else. What you can rebuild, you own.
+On 2026-11-28 you chose to delete it and rebuild the engine from nothing, lesson by lesson. It's kept under the git tag `old-engine`. `git show old-engine:src/main.odin` prints any old file without restoring it. `src/`, `assets/shaders/`, `run.bat` and `debug.bat` were removed. The new engine starts in [[0.1 From notebook to executable#Engine work — A new engine, from a blank file]].
 
 ## What was retired
 
@@ -56,14 +41,18 @@ That code stays. Much of it was typed from snippets, though, so it doesn't yet c
 
 ## Lessons
 
-| Lesson | Lab done | Check passed | Explain-back written | Reviews (1 day · 1 week · 1 month) |
-|---|---|---|---|---|
-| 0.1 From notebook to executable | ☐ | ☐ | ☐ | ☐ ☐ ☐ |
-| 0.2 The debugger | ☐ | ☐ | ☐ | ☐ ☐ ☐ |
-| 0.3 Bits, bytes and integers | ☐ | ☐ | ☐ | ☐ ☐ ☐ |
-| 0.4 Floating point | ☐ | ☐ | ☐ | ☐ ☐ ☐ |
-| 0.5 Addresses and pointers | ☐ | ☐ | ☐ | ☐ ☐ ☐ |
-| 0.6 Arrays, slices and strings | ☐ | ☐ | ☐ | ☐ ☐ ☐ |
+| Lesson | Lab done | Engine work committed | Check passed | Explain-back written | Reviews (1 day · 1 week · 1 month) |
+|---|---|---|---|---|---|
+| 0.1 From notebook to executable | ☐ | ☐ | ☐ | ☐ | ☐ ☐ ☐ |
+| 0.2 The debugger | ☐ | ☐ | ☐ | ☐ | ☐ ☐ ☐ |
+| 0.3 Bits, bytes and integers | ☐ | ☐ | ☐ | ☐ | ☐ ☐ ☐ |
+| 0.4 Floating point | ☐ | ☐ | ☐ | ☐ | ☐ ☐ ☐ |
+| 0.5 Addresses and pointers | ☐ | ☐ | ☐ | ☐ | ☐ ☐ ☐ |
+| 0.6 Arrays, slices and strings | ☐ | ☐ | ☐ | ☐ | ☐ ☐ ☐ |
+| 0.6E Engine step: frame readout | ☐ | ☐ | ☐ | ☐ | ☐ ☐ ☐ |
+| 2.1 The GPU and D3D11 (written early, take it in Stage 2) | ☐ | — | ☐ | ☐ | ☐ ☐ ☐ |
+| 2.1E Engine step: D3D11 drives Plotweaver (to be rewritten) | ☐ | ☐ | ☐ | ☐ | ☐ ☐ ☐ |
+| 2.1S Engine starter: models and light (to be rewritten) | ☐ | ☐ | ☐ | ☐ | ☐ ☐ ☐ |
 
 Add rows as new lessons are written.
 
@@ -72,3 +61,6 @@ Add rows as new lessons are written.
 | Date | What happened |
 |---|---|
 | 2026-11-16 | Plan and course reworked. New goals, MVP, roadmap and decisions. Vault moved to `docs/`. Stage 0 Module A written |
+| 2026-11-25 | Switched the graphics API from OpenGL to Direct3D 11. Stage 2 and Stage 7 re-planned around Plotweaver's renderer, DL-03 replaced, DL-16 (indirect light) added. Lesson 2.1 written. Windows Graphics Tools installed for the debug layer |
+| 2026-11-25 | Engine step 2.1E and starter 2.1S written. Free asset packs downloaded into `assets/` (git-ignored): see [[Assets]] |
+| 2026-11-28 | Old engine retired (tag `old-engine`). Every lesson now ends with *Engine work* that builds the new engine from an empty `src/`. Engine sections added to 0.1–0.6, engine step [[0.6E Engine step - Frame readout]] written, Gate A now produces `tools/hexdump` and engine byte readers. Stage 2 rebuild drills dropped, 2.1E and 2.1S marked for rewrite. [[Question Log]] started |

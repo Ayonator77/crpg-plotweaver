@@ -49,5 +49,5 @@ Other sources are needed for these. See [[Sources]].
 - Turn-based structure, initiative and action economies
 - Grid fields, cellular automata, surfaces
 - How modern ECS storage works (sparse sets, archetypes)
-- Modern OpenGL (4.6, DSA), clustered shading, volumetric fog
+- Direct3D 11 specifics, compute shaders, clustered shading, probe-based global illumination, volumetric fog
 - Odin

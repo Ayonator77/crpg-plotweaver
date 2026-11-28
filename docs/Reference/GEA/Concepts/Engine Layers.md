@@ -16,7 +16,7 @@ block reuse (GEA 1.6).
 \node[L, minimum width=10cm, fill=gray!15] at (5,0) {Target hardware};
 \node[L, minimum width=10cm] at (5,0.7) {Device drivers};
 \node[L, minimum width=10cm] at (5,1.4) {Operating system};
-\node[L, minimum width=10cm] at (5,2.1) {3rd-party SDKs (OpenGL, SDL3, cgltf, miniaudio)};
+\node[L, minimum width=10cm] at (5,2.1) {3rd-party SDKs (Direct3D 11, SDL3, cgltf, miniaudio)};
 \node[L, minimum width=10cm] at (5,2.8) {Platform independence layer};
 \node[L, minimum width=10cm] at (5,3.5) {Core systems: asserts, memory, math, containers, string ids};
 \node[L, minimum width=10cm] at (5,4.2) {Resource manager};

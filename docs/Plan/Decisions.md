@@ -31,15 +31,16 @@ Two habits go with the method:
 |---|---|---|
 | S1 | **Odin** is the language | Your choice. Simple, explicit about memory, good for learning what the machine does |
 | S2 | **SDL3** for window, input and OS services | Ships with Odin (`vendor:sdl3`), already in use |
-| S3 | **OpenGL core profile** first. The renderer sits behind a small set of procedures so another backend can come later | Already in use. Far less ceremony than Vulkan while you are learning what a GPU does |
+| S3 | **Direct3D 11**, feature level 11_1, with the debug layer on in debug builds. Shaders in HLSL, shader model 5.0. The renderer sits behind a small set of procedures so a second backend (D3D12 or Vulkan) can come later | Your choice, 2026-11-25, replacing OpenGL. Windows-only is fine for this project. Its debug layer names the exact call you got wrong, which matters when you debug alone. Its state objects remove "wrong thing was bound" bugs. HLSL carries over to D3D12 and to Vulkan. The look you want is reachable without hardware ray tracing: see [[#DL-16 Indirect light\|DL-16]] |
 | S4 | **Turn-based combat on the Plotweaver rules.** Never real-time-with-pause | Your choice |
-| S5 | **Right-handed, Y up, metres. Column vectors, column-major matrices** | Matches glTF, OpenGL and Odin's `matrix` type. Note that the GEA book uses row vectors, so its matrices need transposing |
+| S5 | **Right-handed, Y up, metres. Column vectors, column-major matrices** | Matches glTF and Odin's `matrix` type. D3D11 doesn't force a handedness, and HLSL stores constant-buffer matrices column-major by default, so Odin matrices upload as they are and shaders write `mul(M, v)`. Two traps: D3D's clip-space depth runs from 0 to 1, not OpenGL's −1 to 1, so projection matrices from OpenGL tutorials are wrong here. And the GEA book and most D3D samples use row vectors, so their matrices need transposing |
 | S6 | **glTF 2.0 (`.glb`) is the format assets arrive in.** Anything else is converted to glb in Blender first | `vendor:cgltf` ships with Odin. Parsing FBX yourself teaches little and costs a lot |
 | S7 | **`engine` never imports `game` or `editor`** | Odin forbids import cycles, so the compiler enforces this for you |
 | S8 | **The animation system is your own** | It is one of the main things you want to learn |
 | S9 | **Dear ImGui for tools and debug UI.** The in-game UI is separate | ImGui is built for tools, not for a game HUD |
 | S10 | **No AI-written code, and no AI debugging** | Goal 1. See [[How This Course Works]] |
 | S11 | **Large continuous areas, with real height** | Your choice. This drives DL-05, DL-06 and DL-07 |
+| S12 | **Shaders live in their own `.hlsl` files, never as strings inside Odin code.** Engine shaders go in `assets/shaders/`. A lab's shader sits beside its `main.odin` | Your choice, 2026-11-26. Each language stays in its own file, with its own syntax highlighting, and compile errors name the real file and line. When those files get compiled, and whether a build embeds the result, is still [[#DL-03 Shader compilation and reload\|DL-03]] |
 
 ## Open decisions
 
@@ -78,17 +79,24 @@ This choice touches pathfinding, area effects, surfaces and the UI, so decide it
 > [!note]- Claude's lean
 > A, free movement over a fine navigation grid, with costs shown in Plotweaver feet. It matches the Larian feel you named and it suits vertical maps better. B is noticeably easier to build and to make AI for. If you find you enjoy the grid version more, take B without guilt.
 
-### DL-03 OpenGL version and style
+### DL-03 Shader compilation and reload
 
-*Due: Stage 2.*
+*Due: Stage 2, lesson 2.4.*
 
-- **A. Stay on 4.3** with bind-to-edit calls, as now.
-- **B. Move to 4.6 with Direct State Access,** where you name the object you are changing in each call.
+D3D11 doesn't take HLSL text. It takes compiled bytecode. Where and when does the compiling happen?
 
-Experiment: write the same textured-quad setup both ways and compare how many ways each can go wrong.
+- **A. At run time:** the engine reads `.hlsl` files and compiles them with `D3DCompile` (from `vendor:directx/d3d_compiler`) at start-up, and again when a file changes on disk.
+- **B. At build time:** `build.bat` runs `fxc.exe` and the engine loads, or `#load`s, the bytecode.
+- **C. Both:** A in debug builds for hot reload, B in release builds.
+
+Hard cases: a typo in a shader while the game runs (does it crash, keep the old shader, or show a pink placeholder?), a shader that `#include`s a shared lighting file, start-up time with fifty shaders, a release build on a machine without the compiler DLL.
+
+Experiment: in 2.4, time how long start-up compilation of your shaders takes, and break a shader while the game runs.
 
 > [!note]- Claude's lean
-> B. Your GPU supports it, it removes a whole class of "wrong thing was bound" bugs, and its model is closer to modern APIs.
+> A in Stage 2, since editing a shader and seeing the result a moment later is worth a lot while you learn. Add B's offline step for release builds in Stage 9, which makes it C.
+
+D3D11 can't use DXC or shader model 6. Those are for D3D12. FXC and shader model 5.0 are what D3D11 runs.
 
 ### DL-04 Data format and reload
 
@@ -163,6 +171,28 @@ Hard cases: a street of thirty torches, a field of burning cells, transparent fo
 
 > [!note]- Claude's lean
 > Start with A and one sun, because it is the smallest step from Stage 2. Move to B when light counts climb. B handles transparency and many lights and keeps one shading path.
+
+### DL-16 Indirect light
+
+*Due: Stage 7, lesson 7.12. Depends on DL-08.*
+
+Direct light comes straight from the sun or a torch. Indirect light is everything that bounces first: the warm glow a sunlit wall throws into an alley, the dim blue in a room lit only through its door. Most of what makes BG3 or Dark Heresy look rich is indirect light. How does Plotweaver compute it?
+
+- **A. Baked lightmaps and probes:** an offline path tracer you write computes the bounce light once in the editor, and the game reads it from textures and a grid of probes.
+- **B. Dynamic probes updated by rays:** a grid of probes across the map, each updated a few at a time every frame by rays traced in a compute shader against a simplified copy of the scene. This is the idea behind DDGI.
+- **C. Voxel cone tracing:** the scene is turned into a 3D texture of voxels every frame or so, and pixels gather light by sampling it along cones.
+- **D. Screen-space only:** ambient occlusion and indirect light from what's already on screen, on top of a flat ambient term.
+
+D3D11 has no hardware ray tracing (DXR exists only in D3D12). The rays in A's bake and B's updates are traced by your own code, on the CPU or in compute shaders. That's slower than the RT cores, but enough for an offline bake or a probe grid updated a slice at a time.
+
+This one sits out of number order, next to DL-08, because the two are decided together.
+
+Hard cases: time of day (the sun moves), a fire surface spreading across a courtyard, an interior with three floors under one roof, a 500 m streamed map (how large do baked lightmaps get?), the editor moving a wall.
+
+Experiment: build A's probe grid first, because B reuses it. Then measure what a dynamic update costs per frame on the Stage 6 map.
+
+> [!note]- Claude's lean
+> B, built on A's probe infrastructure. Time of day and spreading fire make a fully baked solution go stale, and lightmaps for 500 m × 500 m are large. Probes also work on every height level if they're placed per floor. D is worth having on top of any choice. C is the most fun and the hardest to make stable. If you later add a D3D12 backend, B's rays can move to the RT cores without changing the design.
 
 ### DL-09 Animation runtime shape
 
@@ -253,4 +283,4 @@ Copy this into a new section under "Made" when you decide something.
 
 ## Made
 
-Nothing yet. Your first record will be for [[#DL-03 OpenGL version and style|DL-03]] in Stage 2, or earlier if a Stage 0 lab asks for one.
+Nothing yet. Your first record will be for [[#DL-03 Shader compilation and reload|DL-03]] in Stage 2, or earlier if a Stage 0 lab asks for one.

@@ -1,29 +1,28 @@
 @echo off
-REM Builds Plotweaver with debug info, then opens it in RAD Debugger.
-REM   debug.bat        open the debugger (press F5 to start the game)
-REM   debug.bat run    open the debugger and start the game immediately
-REM Works from any folder: it always builds and launches from the project root,
-REM so the game finds assets/ the same way it does under run.bat.
+REM debug.bat [engine options]   debug build, then open it in RAD Debugger (press F5 to start).
+REM Options after debug.bat go to the engine, not the debugger. Debugger options go in RADDBG_OPTS.
+REM Targets and breakpoints are saved in plotweaver.raddbg_project in the project root.
 setlocal
 pushd "%~dp0"
 
-REM Same flags as run.bat, but `build` only compiles, it doesn't run or delete the exe.
-odin build src -collection:pw=src -out:bin/plotweaver.exe -debug
-if errorlevel 1 goto :fail
+call "%~dp0build.bat"
+if errorlevel 1 (
+    popd
+    exit /b 1
+)
 
-REM Prefer raddbg on PATH; fall back to the install folder for terminals opened before PATH changed.
+REM Prefer raddbg on PATH, else the install folder.
 set "RADDBG=raddbg.exe"
 where raddbg.exe >nul 2>nul || set "RADDBG=F:\raddbg\raddbg.exe"
 
-set "AUTORUN="
-if /i "%~1"=="run" set "AUTORUN=--auto_run"
+REM Add --auto_run here to start the engine as soon as the debugger opens.
+set "RADDBG_OPTS="
 
-REM `start` returns control to the terminal; the debugger inherits this folder as the game's working dir.
-start "" "%RADDBG%" %AUTORUN% "%CD%\bin\plotweaver.exe"
+REM Full path to the exe, so the debugger never resolves it against its own folder.
+REM start "" : the empty quotes are the window title. Without them, start would treat
+REM the quoted debugger path as a title and open an empty terminal instead.
+REM The debugger inherits this folder (the project root) as the engine's working directory.
+start "" "%RADDBG%" "--project:%~dp0plotweaver.raddbg_project" %RADDBG_OPTS% "%~dp0bin\plotweaver.exe" %*
+
 popd
 exit /b 0
-
-:fail
-echo Build failed, not launching the debugger.
-popd
-exit /b 1

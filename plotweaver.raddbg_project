@@ -1,0 +1,8 @@
+// raddbg 0.9.29 project file
+
+target:
+{
+  executable: "src/main.odin"
+  working_directory: "src/"
+  enabled: 1
+}

@@ -4,7 +4,7 @@ tags: [course]
 
 # How This Course Works
 
-Back to [[Home]]. The lesson list is in the [[Curriculum Map]].
+Back to [[Home]]. The lesson list is in the [[Curriculum Map]]. Questions you've asked, and what they changed in the lessons, are in the [[Question Log]].
 
 ## Why a vault of lessons, and not a chatbot or a website
 
@@ -19,6 +19,7 @@ It lives in Obsidian because you already use it, it works offline, hints can be 
 3. **Turn off AI completion in your editor** for this repo. The Odin language server (`ols`) is fine. It reports errors and shows types, and it doesn't write code.
 4. **What you may use, in this order:** your own notes, the compiler's messages, the debugger, the official docs, the source code of Odin's own libraries, books, and articles written by people. Search engines are fine. Skip their AI summaries.
 5. **Lessons never contain the answer to a lab.** They contain explanations, complete worked examples on a *neighbouring* problem, a specification of what to build, and hints.
+6. **Boilerplate is given, then explained.** Some code is shaped by a library's API rather than by an idea: starting SDL, opening a window, reading events, and in Stage 2, creating the Direct3D device. Working that out alone teaches nothing that isn't in the library's documentation, and searching for it gets you someone else's version with no explanation. So lessons give it to you as a complete, tested listing and then go through it line by line. You still **type it in yourself**, and tasks afterwards have you change it, break it and watch it. Everything the lesson is actually teaching stays yours to write.
 
 ## What Claude does
 
@@ -54,18 +55,27 @@ Every lesson has the same parts, in the same order.
 4. **Worked example.** Complete code for a problem *next to* the lab's problem, with its real output.
 5. **Predict.** Questions about what some code will do. Write your prediction down, then run it. A wrong prediction is the most useful thing that can happen in a lesson, because it shows you exactly where your picture of the machine is off.
 6. **Lab.** What to build, how to tell it works, and folded hints.
-7. **Check yourself.** Questions you should be able to answer with the lesson closed.
-8. **Explain-back.** A short piece you write in your own words.
-9. **Go deeper.** Reading, with exact chapters.
+7. **Engine work.** The lesson's idea applied to Plotweaver itself, in `src/`. The lab teaches the idea in a small program. This section puts it into the real engine, where the code stays. It has its own tasks, predictions, "it works when" checks and folded hints, and ends with a commit.
+8. **Check yourself.** Questions you should be able to answer with the lesson closed.
+9. **Explain-back.** A short piece you write in your own words.
+10. **Go deeper.** Reading, with exact chapters.
 
-A lesson is finished when the lab works, you pass the check with the lesson closed, and the explain-back is written. Reading it is not finishing it.
+A lesson is finished when the lab works, the engine work is committed, you pass the check with the lesson closed, and the explain-back is written. Reading it is not finishing it.
+
+Each module also ends with an **engine step**, a page named like `0.6E Engine step - ...`. It's a whole lesson whose lab is the engine, and it uses everything the module taught at once. It comes before the module's gate.
+
+## The engine is built from nothing
+
+On 2026-11-28 the old engine (written under an earlier plan, from snippets, on OpenGL) was deleted. It's kept under the git tag `old-engine` for reference. The new one starts in Lesson 0.1 from an empty `src/` folder, and **every line of it comes from something a lesson taught.** No graphics until Stage 2, where Direct3D 11 plugs into the window and loop you built in Stage 0. By then you'll have written the platform layer yourself, so there's nothing to "re-earn".
 
 ## Working a lab
 
-- Lab code goes in `labs/`, one folder per lab: `labs/a03_bits/main.odin`. Run it with `odin run labs/a03_bits`.
+- Lab code goes in `labs/`, one folder per lab: `labs/a03_bits/main.odin`. Run it with `lab.bat a03_bits`, which is the same as `odin build labs\a03_bits -debug -vet -out:bin\a03_bits.exe` followed by `bin\a03_bits.exe`. To open it in the debugger: `labdebug.bat a03_bits`. Both work from any folder, and anything after the name is passed to the program.
+- **In VS Code**, the scripts are also *tasks* (`.vscode/tasks.json`). **Ctrl + Shift + B** runs the engine. **Ctrl + Shift + P → "Tasks: Run Task"** lists the rest, including **Lab: run the open lab** and **Lab: debug the open lab in RAD Debugger**, which act on whichever lab's file is open in the editor. Compiler errors from any task appear in the **Problems** panel (Ctrl + Shift + M), and clicking one jumps to the line. To give a task its own key, open **Preferences: Open Keyboard Shortcuts (JSON)** and add, for example, `{ "key": "f6", "command": "workbench.action.tasks.runTask", "args": "Lab: run the open lab" }`.
 - Keep a notebook for predictions, explain-backs and things that surprised you. A paper one works well. If you prefer the vault, make a `Notebook/` folder with one note per lesson.
 - Type the worked examples in yourself. Don't copy and paste them. Typing is slow enough that you notice each token.
-- Commit after every lab. Small commits make it cheap to go back.
+- Commit after every lab and every engine section. Small commits make it cheap to go back.
+- Engine code goes in `src/`. Build it with `build.bat` (Lesson 0.1). It must build with zero errors and zero `-vet` warnings at the end of every engine section.
 
 ### The hint ladder
 
